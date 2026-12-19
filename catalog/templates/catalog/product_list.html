@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name|default:"Каталог" }} — {{ block.super }}{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">{{ category.name|default:"Все товары" }}</h1>
+  {% if category.description %}
+    <p class="text-muted">{{ category.description }}</p>
+  {% endif %}
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for product in products %}
+      <div class="col">
+        {% include "catalog/_product_card.html" %}
+      </div>
+    {% empty %}
+      <p class="text-muted">Товаров не найдено.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
