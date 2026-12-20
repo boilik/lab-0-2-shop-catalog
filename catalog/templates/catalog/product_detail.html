@@ -22,6 +22,13 @@
       <p class="price my-3">{{ product.price|floatformat:"-2g" }} ₽</p>
       {% if product.in_stock %}
         <p class="text-success">В наличии: {{ product.stock }} шт.</p>
+        <form class="d-flex gap-2 mb-3" style="max-width: 260px" method="post"
+              action="{% url 'cart:add' product.pk %}">
+          {% csrf_token %}
+          <input class="form-control" type="number" name="quantity" value="1"
+                 min="1" max="{{ product.stock }}">
+          <button class="btn btn-primary text-nowrap" type="submit">В корзину</button>
+        </form>
       {% else %}
         <p class="text-danger">Нет в наличии</p>
       {% endif %}

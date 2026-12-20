@@ -18,6 +18,11 @@
                value="{{ request.GET.q }}" placeholder="Поиск товаров">
         <button class="btn btn-outline-light btn-sm" type="submit">Найти</button>
       </form>
+      <div class="navbar-nav ms-3">
+        <a class="nav-link" href="{% url 'cart:detail' %}">
+          Корзина{% if cart_count %} <span class="badge bg-warning text-dark">{{ cart_count }}</span>{% endif %}
+        </a>
+      </div>
     </div>
   </nav>
 
