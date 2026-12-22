@@ -30,8 +30,8 @@ class ShopApiTests(APITestCase):
     def test_catalog_is_public_and_hides_inactive(self):
         response = self.client.get("/api/catalog/products/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([p["title"] for p in response.data], ["Монитор"])
-        self.assertEqual(response.data[0]["price"], 10000)
+        self.assertEqual([p["title"] for p in response.data["results"]], ["Монитор"])
+        self.assertEqual(response.data["results"][0]["price"], 10000)
 
     def test_token_and_me(self):
         response = self.client.post(
@@ -101,3 +101,20 @@ class ShopApiTests(APITestCase):
         self.assertEqual(self.buyer.first_name, "Анна")
         self.assertEqual(self.buyer.username, "anna")
         self.assertEqual(self.buyer.email, "anna@example.com")
+
+    def test_server_catalog_pages_and_search(self):
+        for index in range(8):
+            Product.objects.create(
+                category=self.product.category,
+                name=f"Экран {index}", slug=f"screen-{index}",
+                price=1000 + index, description="Матовая панель",
+            )
+        path = "/api/catalog/products/"
+        first = self.client.get(path).data
+        self.assertEqual(first["count"], 9)
+        self.assertEqual(len(first["results"]), 8)
+        self.assertEqual(len(self.client.get(path, {"page": 2}).data["results"]), 1)
+        self.assertEqual(self.client.get(path, {"search": "монитор"}).data["count"], 1)
+        self.assertEqual(self.client.get(path, {"search": "ПАНЕЛЬ"}).data["count"], 8)
+        self.assertEqual(self.client.get(path, {"search": ".*"}).data["count"], 0)
+        self.assertEqual(len(self.client.get("/api/catalog/categories/").data), 1)
