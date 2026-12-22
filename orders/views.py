@@ -21,7 +21,7 @@ def checkout(request):
         form = OrderForm(request.POST)
         if form.is_valid():
             try:
-                order = place_order(request.user, form, lines)
+                order = place_order(request.user, form.cleaned_data, lines)
             except OutOfStockError as error:
                 messages.error(request, str(error))
                 return redirect("cart:detail")
