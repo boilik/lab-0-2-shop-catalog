@@ -89,3 +89,15 @@ class ShopApiTests(APITestCase):
         self.assertEqual(self.client.post(url).status_code, 400)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 5)
+
+    def test_edit_profile(self):
+        self.client.force_authenticate(self.buyer)
+        result = self.client.patch("/api/auth/me/", {
+            "first_name": "Анна", "last_name": "Смирнова",
+            "email": "anna@example.com", "username": "other",
+        }, format="json")
+        self.assertEqual(result.status_code, 200)
+        self.buyer.refresh_from_db()
+        self.assertEqual(self.buyer.first_name, "Анна")
+        self.assertEqual(self.buyer.username, "anna")
+        self.assertEqual(self.buyer.email, "anna@example.com")
