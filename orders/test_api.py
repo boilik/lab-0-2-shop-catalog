@@ -76,3 +76,16 @@ class ShopApiTests(APITestCase):
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get("/api/orders/").data, [])
         self.assertEqual(self.client.get(f"/api/orders/{order_id}/").status_code, 404)
+
+    def test_cancel_returns_stock_only_once(self):
+        self.client.force_authenticate(self.buyer)
+        url = f"/api/orders/{self.order(2).data['id']}/cancel/"
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.client.force_authenticate(self.buyer)
+        result = self.client.post(url)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.data["status"], Order.Status.CANCELLED)
+        self.assertEqual(self.client.post(url).status_code, 400)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock, 5)
